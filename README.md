@@ -2,7 +2,7 @@
 
 An A.A.I. Research Intelligence tool for business owners. It follows one owner's money from yearly profit to sale proceeds, with Illinois-first math for sole proprietors, partnerships, S corporations and C corporations.
 
-Live link: not published yet.
+Live link: https://devanaire02.github.io/profit-to-proceeds/
 
 ## What it is
 
