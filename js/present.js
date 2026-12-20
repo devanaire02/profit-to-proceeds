@@ -172,6 +172,15 @@ export const present = {
   info() { return { active, busy, full, beat, count: beats.length, edges: beats.map((x, i) => i + 1 < beats.length && beats[i + 1].tab !== x.tab ? i : -1).filter(i => i >= 0) }; }
 };
 
+/* the seal and name in the top bar go back to this tool's start: leave Present, keep the inputs */
+document.getElementById('home')?.addEventListener('click', e => {
+  e.preventDefault();
+  present.exit();
+  go('opening');
+  const m = document.querySelector('main'); if (m) m.scrollTop = 0;
+  window.scrollTo(0, 0);
+});
+
 /* a render in the middle of a beat (new figures arriving) resets classes: put the beat back, no animation */
 function reapply() {
   cancelAnimationFrame(raf);

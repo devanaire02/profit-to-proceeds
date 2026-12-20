@@ -39,6 +39,7 @@ try {
       if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)bad.push(r[i].e.textContent.trim().slice(0,24)+' x '+r[j].e.textContent.trim().slice(0,24));}
     return bad})()`);
   const fits = () => ev(`[...document.querySelectorAll('#v-opening .side .n, #v-opening .floor, #v-opening .col .v')].filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth).map(e=>e.className+':'+e.textContent.trim().slice(0,18)).join('|')`);
+  const topBlank = async () => ev(`(()=>{const a=document.querySelector('#home').getBoundingClientRect(),b=document.querySelector('.tools').getBoundingClientRect();return [(a.right+b.left)/2,a.y+a.height/2]})()`);
   const clickEl = async sel => { const r = await ev(`(()=>{const b=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()`); await page.click(r[0], r[1], { wait: 800 }); };
   const tripleClick = async sel => { const r = await ev(`(()=>{const b=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()`); await page.click(r[0], r[1], { count: 3 }); };
   let t = await txt();
@@ -200,17 +201,17 @@ try {
   ok(await ev(`!!document.querySelector('.drawer') && /Asset sale/.test(document.querySelector('.drawer').innerText)`), 'ledger: real click on a row opens its drawer');
   ok(await ev(`/after-tax/i.test(document.querySelector('.drawer').innerText)&&/timing/i.test(document.querySelector('.drawer').innerText)&&/control/i.test(document.querySelector('.drawer').innerText)&&/risk/i.test(document.querySelector('.drawer').innerText)&&/complexity/i.test(document.querySelector('.drawer').innerText)&&/family/i.test(document.querySelector('.drawer').innerText)`), 'ledger: drawer has the six trade-offs');
   ok(await ev(`/Without the election/i.test(document.querySelector('.drawer').innerText)&&/With the election/i.test(document.querySelector('.drawer').innerText)`), 'ledger: asset drawer shows the Illinois entity tax before and after');
-  await page.click(600, 30, { wait: 500 });
+  { const tb = await topBlank(); await page.click(tb[0], tb[1], { wait: 500 }); }
   ok(await ev(`!document.querySelector('.drawer')`), 'ledger: outside click closes the drawer');
   await clickEl('.lg-row[data-row="asset"]');
   await tripleClick('#dw-recap'); await page.type('1,000,000');
   ok(await ev(`window.__ptp.state.recap`) === 1000000, 'ledger: typed recapture reaches the state');
-  await page.click(600, 30, { wait: 500 });
+  { const tb = await topBlank(); await page.click(tb[0], tb[1], { wait: 500 }); }
   ok(await ev(`!!document.querySelector('.drawer')`), 'ledger: drawer stays open on outside click once its input changed');
   const r0 = await reach();
   await page.clickSel('#dw-ptet', { wait: 500 });
   ok(await ev(`window.__ptp.state.ptetSale`) === false && (await reach())[1] !== r0[1], 'ledger: real click on the Illinois entity tax switch changes the asset row');
-  await page.click(600, 30, { wait: 500 });
+  { const tb = await topBlank(); await page.click(tb[0], tb[1], { wait: 500 }); }
   ok(await ev(`!!document.querySelector('.drawer')`), 'ledger: drawer stays open after the switch is used');
   await page.clickSel('.drawer .x', { wait: 400 });
   ok(await ev(`!document.querySelector('.drawer')`), 'ledger: Close button closes it');
@@ -224,7 +225,7 @@ try {
       const d = await ev(`document.querySelector('.drawer').innerText`);
       hdText += ' ' + d;
       ok(d.length > 400, `ledger drawer ${ent}/${id}: ${d.length} chars`);
-      await page.click(600, 30, { wait: 250 });
+      { const tb = await topBlank(); await page.click(tb[0], tb[1], { wait: 250 }); }
     }
   }
   hdText += ' ' + await ev(`document.querySelector('#v-hands').innerText + ' ' + document.querySelector('#p-figs').innerText`);
@@ -490,6 +491,21 @@ try {
   ok((await P()).beat === 14 && anim === 0 && !(await P()).busy, 'reduced motion: 14 instant steps, no running animations or transitions');
   await press('Escape');
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  // home: seal and wordmark go to this tool's opening, leave Present, keep inputs
+  await ev(`window.__ptp.setState({profit:1234567}); window.__ptp.go('hands')`);
+  await page.clickSel('#present', { wait: 600 }); await settle();
+  await page.key('ArrowRight', { wait: 300 }); await settle();
+  const hb = await ev(`(()=>{const b=document.querySelector('#home .word').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()`);
+  await page.click(hb[0], hb[1], { wait: 800 }); await settle();
+  const home = await ev(`({tab:window.__ptp.state.tab, profit:window.__ptp.state.profit, present:document.body.classList.contains('present'), stray:document.querySelectorAll('.pv-hide,[data-pv]').length, top:document.querySelector('main').scrollTop, hash:location.hash, cur:getComputedStyle(document.querySelector('#home')).cursor, label:document.querySelector('#home').getAttribute('aria-label'), tag:document.querySelector('#home').tagName})`);
+  ok(home.tab === 'opening' && !home.present && home.stray === 0 && home.top === 0 && home.hash === '#opening', 'real click on wordmark during Present: opening, Present off, at top ' + JSON.stringify(home));
+  ok(home.profit === 1234567, 'home keeps the inputs');
+  ok(home.tag === 'A' && home.label === 'Back to the start' && home.cur === 'pointer', 'home is a labelled link with a pointer');
+  await ev(`window.__ptp.go('before')`);
+  const sb = await ev(`(()=>{const b=document.querySelector('#seal').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()`);
+  await page.click(sb[0], sb[1], { wait: 600 });
+  ok(await ev(`window.__ptp.state.tab`) === 'opening', 'real click on seal goes to the opening');
+  await ev(`window.__ptp.setState({profit:900000})`);
   ok(page.errors.length === 0, 'no page errors during Present ' + page.errors.slice(0, 2).join('|'));
 } finally {
   await page.close(); await br.close(); await srv.close();
