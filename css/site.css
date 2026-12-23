@@ -462,6 +462,8 @@ body.presenting .alltools,body.present .alltools{display:none}@media print{.allt
 .aai-all:focus-visible,.aai-home:focus-visible{outline:1px solid #dcbc7c!important;outline-offset:4px!important}
 .aai-tool{flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 0 0 calc(1.2*var(--hu))!important;padding:0 0 0 calc(1.1*var(--hu))!important;border:0!important;border-left:1px solid rgba(220,188,124,.45)!important;background:none!important;font:300 calc(1.25*var(--hu))/1.2 'Newsreader',Georgia,serif!important;font-style:normal!important;font-stretch:100%!important;letter-spacing:0!important;text-transform:none!important;color:#fffdf8!important;white-space:nowrap!important}
 }
-@media screen{.aai-top{justify-content:flex-start!important}.aai-top .tools{margin-left:auto;padding-left:calc(1.5*var(--hu))}}
+@media screen{.aai-top{justify-content:flex-start!important}.aai-top .tools{margin-left:auto;padding-left:calc(1.5*var(--hu))}
+/* the tab row under the header: the same flat onyx, its first tab starting where the seal starts */
+.tabs{background:#171717;padding-left:calc(3*var(--hu));padding-right:calc(3*var(--hu))}}
 @media screen and (max-width:1000px){.aai-top .aai-tool{display:none}}
 /* end one header */
